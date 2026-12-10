@@ -1,0 +1,6 @@
+# Test runs and skill outputs stay local, never in git.
+*-workspace/
+workspace/
+outputs/
+dist/
+.DS_Store

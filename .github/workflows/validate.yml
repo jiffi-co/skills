@@ -1,0 +1,39 @@
+name: validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  # Job name "validate" is the required status check on main.
+  # GitHub-hosted runners: Jiffi's self-hosted fleet does not run public repositories.
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Repo structure and skill frontmatter
+        run: node scripts/check-skills.mjs
+      - name: Claude plugin manifests
+        run: |
+          claude() { npx -y @anthropic-ai/claude-code@2.1.337 "$@"; }
+          if [ "$(jq '.plugins | length' .claude-plugin/marketplace.json)" -eq 0 ]; then
+            # Strict mode refuses an empty marketplace; check the manifest only.
+            claude plugin validate .
+          else
+            claude plugin validate --strict .
+          fi
+          # Every plugin must pass the checks Anthropic's plugin directory runs on submission.
+          for p in plugins/*/; do
+            [ -f "$p.claude-plugin/plugin.json" ] || continue
+            claude plugin validate --strict --profile directory "$p"
+          done
+      - name: Secret scan (full history)
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
