@@ -1,0 +1,11 @@
+{
+  "name": "jiffi",
+  "owner": {
+    "name": "Jiffi",
+    "url": "https://jiffi.co"
+  },
+  "metadata": {
+    "description": "Jiffi's public skills and plugins for Claude."
+  },
+  "plugins": []
+}
