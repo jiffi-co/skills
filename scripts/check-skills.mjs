@@ -67,7 +67,9 @@ for (const name of dirs(pluginsDir)) {
     }
     if (fm.name !== skill) fail(`${rel}/SKILL.md: name is ${JSON.stringify(fm.name)}, must equal the folder name "${skill}"`);
     if (!KEBAB.test(skill) || skill.length > 64) fail(`${rel}: folder name must be kebab-case, at most 64 characters`);
-    if (!fm.description) fail(`${rel}/SKILL.md: description is missing`);
+    if (/^[>|][-+]?$/.test(fm.description ?? ""))
+      fail(`${rel}/SKILL.md: write description on one line; block scalars (> or |) are not checked or supported here`);
+    else if (!fm.description) fail(`${rel}/SKILL.md: description is missing`);
     else if (fm.description.length > 1024) fail(`${rel}/SKILL.md: description is ${fm.description.length} characters, the limit is 1024`);
     if (seenSkills.has(skill)) fail(`skill name "${skill}" is used in both ${seenSkills.get(skill)} and ${rel}`);
     seenSkills.set(skill, rel);

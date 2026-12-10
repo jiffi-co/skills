@@ -21,6 +21,11 @@ jobs:
           node-version: 22
       - name: Repo structure and skill frontmatter
         run: node scripts/check-skills.mjs
+      - name: Plugin versions raised
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: scripts/check-version-bump.sh "origin/$BASE_REF"
       - name: Claude plugin manifests
         run: |
           claude() { npx -y @anthropic-ai/claude-code@2.1.337 "$@"; }
